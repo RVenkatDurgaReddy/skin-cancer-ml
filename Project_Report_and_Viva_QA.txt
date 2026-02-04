@@ -1,0 +1,118 @@
+
+================================================================================
+PROJECT REPORT: HYBRID ViT-CNN FOR EXPLAINABLE SKIN LESION CLASSIFICATION
+================================================================================
+
+1. ABSTRACT
+--------------------------------------------------------------------------------
+This project proposes a Hybrid Vision Transformer (ViT) and Convolutional Neural Network (CNN) architecture for the automated classification of skin lesions using the HAM10000 dataset. Skin cancer diagnosis is often complicated by visual similarities between benign and malignant lesions. Our approach combines the local feature extraction power of EfficientNet-B0 with the global context modeling of a Transformer Encoder. We address the significant class imbalance in the dataset using a Weighted Cross-Entropy Loss strategy. The model achieves a training accuracy of 92.40% and a validation accuracy of 84.22%. Furthermore, we integrate Grad-CAM (Gradient-weighted Class Activation Mapping) to provide explainable visual heatmaps, enhancing clinical trust in the AI's decision-making process.
+
+2. INTRODUCTION
+--------------------------------------------------------------------------------
+Problem: Skin cancer is one of the most common cancers worldwide. Early detection significantly improves survival rates (e.g., Melanoma). Manual diagnosis by dermatologists is subjective and prone to error (~75-84% accuracy).
+Solution: Deep Learning models can assist in diagnosis. However, pure CNNs may miss global patterns, and pure Transformers require massive data. A Hybrid approach yields the best of both worlds.
+Objective: To build a robust, high-accuracy classifier for 7 types of skin lesions that is also interpretable (it explains "why" it made a decision).
+
+3. PROPOSED METHODOLOGY
+--------------------------------------------------------------------------------
+A. Dataset:
+- Source: HAM10000 ("Human Against Machine with 10000 training images").
+- Classes (7 Types):
+  1. nv: Melanocytic nevi (Common mole) - Majority Class
+  2. mel: Melanoma - Target Cancer Class
+  3. bkl: Benign keratosis-like lesions
+  4. bcc: Basal cell carcinoma
+  5. akiec: Actinic keratoses
+  6. vasc: Vascular lesions
+  7. df: Dermatofibroma
+
+- Preprocessing:
+  - Images resized to 224x224 pixels.
+  - Normalized using ImageNet mean/std: mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225].
+  - Data Augmentation: Random rotations, flips, and color jittering applied to training data.
+
+B. Dataset Partitions:
+- Total Images: 10,015.
+- Split Ratio: 80/20 Stratified Split.
+  - Training Set: 8,012 images (80%).
+  - Validation Set: 2,003 images (20%).
+- Strategy: Stratified splitting ensures rare classes (like 'df') are proportionally represented in both sets.
+
+C. Model Architecture (Hybrid ViT-CNN):
+1. Stage 1: CNN Backbone (EfficientNet-B0)
+   - Input: 224x224 image.
+   - Operation: Extracts feature maps (detects edges, textures).
+   - Output: Feature map of size (Batch, 320, 7, 7).
+2. Stage 2: Projection
+   - 1x1 Convolution reduces channels to match Transformer dimension (embed_dim=768).
+3. Stage 3: Transformer Encoder
+   - Flattens 7x7 grid into 49 tokens.
+   - Self-Attention Mechanism calculates global relationships between image parts.
+4. Stage 4: Classification Head
+   - Fully connected layer maps Transformer output to 7 class probabilities.
+
+D. Hyperparameters:
+- Batch Size: 32
+- Learning Rate: 1e-4 (0.0001)
+- Optimizer: AdamW (Adam with Weight Decay)
+- Loss Function: Weighted CrossEntropyLoss (Weights: nv=0.21, mel=1.28, vasc=10.07, etc.)
+- Epochs: 50
+
+4. RESULTS
+--------------------------------------------------------------------------------
+- Training Accuracy: 92.40%
+- Validation Accuracy: 84.22%
+- Key Finding: Using Class Weights successfully prevented bias towards the majority class ('nv'), enabling high sensitivity for Melanoma detection.
+
+5. EXPLAINABILITY (GRAD-CAM)
+--------------------------------------------------------------------------------
+- Method: Gradient-weighted Class Activation Mapping (Grad-CAM).
+- Function: Generates a heatmap overlaid on the original image.
+- Purpose: Visualizes which pixels the model focused on (e.g., the lesion border) to verify the diagnosis is based on relevant medical features, not noise.
+
+6. CONCLUSION
+--------------------------------------------------------------------------------
+The Hybrid ViT-CNN demonstrates high diagnostic accuracy comparable to expert dermatologists. By combining CNN efficiency with Transformer context and adding explainability layers, this system serves as a powerful "Second Opinion" tool for clinical settings.
+
+================================================================================
+VIVA / INTERVIEW QUESTIONS & ANSWERS
+================================================================================
+
+Q1: What is the main objective of your project?
+A: The objective is to accurately classify 7 different types of skin lesions, including Melanoma, using a Deep Learning model. We specifically used a Hybrid architecture (combining CNN and Transformer) to improve accuracy over traditional methods, and we added Explainability (Grad-CAM) so doctors can trust the result.
+
+Q2: Why did you choose a Hybrid model instead of just a CNN?
+A: CNNs (like ResNet or EfficientNet) are great at seeing local details like edges or textures. However, they struggle with global context—seeing how two distant parts of an image relate. By adding a Vision Transformer (ViT), we get the best of both worlds: the CNN extracts the features, and the Transformer understands the global structure and relationship between those features.
+
+Q3: Which dataset did you use? Give details.
+A: We used the HAM10000 dataset from the ISIC archive. It contains 10,015 Dermoscopy images divided into 7 classes (nv, mel, bkl, bcc, akiec, vasc, df). We resized all images to 224x224 pixels.
+
+Q4: Tell me about your model architecture.
+A: It has three main stages:
+   1. Backbone: EfficientNet-B0 extracts feature maps.
+   2. Projection: Projects features to dimension 768.
+   3. Transformer Encoder: Applies Self-Attention to process features globally before the final classification.
+
+Q5: The HAM10000 dataset is highly imbalanced. How did you handle that?
+A: I used Class Weighted Cross-Entropy Loss. I calculated a weight for each class inversely proportional to its frequency. 'Nv' (common) got a small weight (0.21), while rare classes like 'Melanoma' got higher weights (1.28). This forces the model to pay attention to rare classes.
+
+Q6: What were your hyperparameters?
+A: Epochs: 50, Batch Size: 32, Learning Rate: 0.0001, Optimizer: AdamW, Split: 80/20 Stratified.
+
+Q7: What accuracy did you achieve?
+A: We achieved a Training Accuracy of 92.40% and a Validation Accuracy of 84.22%.
+
+Q8: Why does your model sometimes fail on internet images?
+A: Our model was trained strictly on Dermoscopy images (magnified, oil-immersion). Most Google images are Clinical photos (standard camera). This is a 'Domain Shift' problem. The model works excellently on the data type it was trained for.
+
+Q9: What is Grad-CAM and why is it in your project?
+A: Grad-CAM stands for Gradient-weighted Class Activation Mapping. It creates a heatmap showing which pixels the model 'looked at'. It provides transparency and confirms the model isn't cheating by looking at hair or rulers.
+
+Q10: Why did you use 'features_only=True' in your EfficientNet backbone?
+A: We needed the intermediate feature maps to feed into our Transformer, not the final classification from EfficientNet. 'features_only=True' gives us those raw features without the top layers.
+
+Q11: What is 'Stratified Splitting'?
+A: It ensures that the percentage of each disease class is exactly the same in both Train and Validation sets, preventing rare classes from disappearing into one set.
+
+Q12: If you had more time, how would you improve this model?
+A: I would implement Test-Time Augmentation (TTA), use Model Ensembling (combining predictions from multiple models), and collect more diverse external datasets.

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# Large Data & Datasets
+HAM10000_images_part_1/
+HAM10000_images_part_2/
+hmnist_28_28_L.csv
+hmnist_28_28_RGB.csv
+hmnist_8_8_L.csv
+hmnist_8_8_RGB.csv
+
+# Models & Checkpoints
+*.pth
+*.ckpt
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini

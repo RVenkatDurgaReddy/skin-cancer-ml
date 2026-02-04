@@ -1,0 +1,35 @@
+
+================================================================================
+CRITICAL VIVA QUESTIONS: "WHY THIS PROJECT & MODEL?"
+================================================================================
+
+Q1: Why did you choose this Medical/Skin Cancer project?
+--------------------------------------------------------------------------------
+Answer: "I chose this project because Melanoma is one of the deadliest forms of cancer, but it has a 99% survival rate if detected early. 
+Currently, manual diagnosis by dermatologists is subjective and has an accuracy of only about 75-84%. 
+There is a massive shortage of dermatologists in rural areas. An automated, AI-based system can serve as a low-cost, 24/7 'Second Opinion' tool, potentially saving lives by catching cancer early."
+
+Q2: Why did you use this specific 'Hybrid ViT-CNN' model? Why not just a standard CNN like ResNet or VGG?
+--------------------------------------------------------------------------------
+Answer: "Most existing solutions use standard CNNs (like ResNet50 or VGG16). 
+While CNNs are excellent at detecting local features (like the edge of a mole), they struggle with 'Global Context'—understanding how different parts of the lesion relate to each other.
+On the other hand, Vision Transformers (ViT) are great at Global Context but require millions of images to train, which we don't have.
+Our Hybrid Model is the best of both worlds:
+1. It uses EfficientNet (CNN) to extract fine details.
+2. It uses a Transformer Encoder to understand the global structure.
+This results in higher accuracy than a simple CNN without needing the massive data of a pure Transformer."
+
+Q3: Are there similar projects in IEEE/Publications? How is yours unique?
+--------------------------------------------------------------------------------
+Answer: "Yes, there are many papers on skin cancer classification, but most fall into two categories:
+1. Older Papers (2018-2020): These typically use Transfer Learning with standard CNNs like InceptionV3 or ResNet50. They act as 'Black Boxes' with no explanation.
+2. Newer Papers (2021-2023): Some use pure Transformers, but they often suffer from overfitting on small datasets like HAM10000.
+
+My project is UNIQUE because of three combined factors (The 'Novelty'):
+1. Hybrid Architecture: We combine CNN efficiency with Transformer accuracy, which is a cutting-edge approach (State-of-the-art 2024 technique).
+2. Imbalance Handling: Most student projects ignore the fact that 67% of the data is just 'Moles'. We implemented a mathematical 'Weighted Loss' system to force the model to prioritize rare cancers, making it clinically safer.
+3. Explainability (Grad-CAM): Unlike most IEEE papers that just give a prediction label, our system generates a 'Heatmap' to show the doctor EXACTLY where the cancer is. This builds trust and makes the system deployable in real life."
+
+--------------------------------------------------------------------------------
+SHORT SUMMARY FOR RAPID FIRE:
+"I chose this project to save lives through early detection. I chose the Hybrid model because it solves the limitations of CNNs (lack of context) and Transformers (data hunger). My unique contribution is the combination of this Hybrid architecture with Weighted Loss for class imbalance and Grad-CAM for explainability, which is superior to standard 'Black Box' CNN papers."
